@@ -1,0 +1,13 @@
+# Autonomy policy (ORCH-012). References the autonomy_levels enforced from config.yaml
+# by the PolicyEvaluator. Kept as a policy file so autonomy boundaries are versionable
+# and maintainable independently of agent prompts (Constitution XII).
+version: 1
+default_level: LOW
+levels:
+  - LOW      # analysis/inspection only; all mutation requires approval
+  - MEDIUM   # may create/modify approved files; commands require approval
+  - HIGH     # may execute allowed commands; rollback/release still require approval
+never_autonomous:
+  - rollback
+  - release_transition
+  - destructive_operation

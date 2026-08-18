@@ -1,0 +1,6 @@
+# Compliance policy (spec §10). Traceability + human accountability requirements.
+version: 1
+require_audit_trail: true
+require_decision_lineage: true
+require_run_correlation_id: true
+immutable_audit: true

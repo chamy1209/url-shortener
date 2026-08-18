@@ -1,0 +1,10 @@
+# Change-control policy (spec §10, Constitution XV). High-impact mutations pause for approval.
+version: 1
+requires_approval:
+  - modify_code
+  - release_transition
+  - major_scope_change
+  - policy_exception
+scope_isolation: true
+checkpoint_before_mutation: true
+detect_unrelated_changes: true

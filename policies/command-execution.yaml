@@ -1,0 +1,12 @@
+# Command-execution policy (spec §10, Constitution X). Destructive commands fail-closed.
+version: 1
+denied:
+  - rm_rf
+  - drop_database
+  - force_push
+safe_stop:
+  - destructive_operation
+  - unbounded_retry
+allowed:
+  - run_tests
+  - git_checkpoint

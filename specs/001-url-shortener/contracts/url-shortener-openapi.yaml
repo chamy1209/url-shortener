@@ -1,0 +1,164 @@
+openapi: 3.0.3
+info:
+  title: URL Shortener Service (Engineering Workload)
+  version: 1.0.0
+  description: >
+    Local HTTP contract for the URL shortener workload exercised by the agentic
+    orchestration system. Endpoints follow spec §13 (URL-001..URL-007). This
+    workload is intentionally independent of the orchestration control plane
+    (constitution Principle XI).
+servers:
+  - url: http://localhost:8000
+    description: Local prototype server
+
+paths:
+  /api/urls:
+    post:
+      summary: Create a short URL (URL-001)
+      description: >
+        Creates a new short code for a valid long URL. Per the constitution's
+        URL Creation Behavior default, an identical long URL submitted without a
+        custom alias always yields a NEW short code with independent analytics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUrlRequest'
+      responses:
+        '201':
+          description: Short URL created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateUrlResponse'
+        '400':
+          description: Malformed URL, disallowed alias characters, or self-referential URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: Requested custom alias is already in use or reserved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /{short_code}:
+    get:
+      summary: Redirect to the original URL (URL-002)
+      parameters:
+        - name: short_code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '307':
+          description: Active, non-expired code — redirect to original_url. Updates analytics.
+          headers:
+            Location:
+              schema: { type: string, format: uri }
+        '404':
+          description: Unknown short code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '410':
+          description: Expired or deactivated code (non-redirect response, URL-006)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/urls/{short_code}/analytics:
+    get:
+      summary: Retrieve analytics for a short code (URL-003)
+      parameters:
+        - name: short_code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Analytics for the short code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Analytics' }
+        '404':
+          description: Unknown short code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/urls/{short_code}:
+    delete:
+      summary: Deactivate / delete a short code (URL-004)
+      description: Soft-deactivation is permitted to preserve analytics and auditability.
+      parameters:
+        - name: short_code
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204':
+          description: Deactivated (idempotent)
+        '404':
+          description: Unknown short code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /health:
+    get:
+      summary: Service health (URL-005)
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+components:
+  schemas:
+    CreateUrlRequest:
+      type: object
+      required: [url]
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com/some/long/path
+        custom_alias:
+          type: string
+          nullable: true
+          description: Optional; must be unique, unreserved, allowed characters only
+          example: null
+        expires_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Optional expiration; expired codes do not redirect
+          example: null
+    CreateUrlResponse:
+      type: object
+      properties:
+        short_code: { type: string, example: aB3x91 }
+        short_url: { type: string, example: http://localhost:8000/aB3x91 }
+        original_url: { type: string, format: uri }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time, nullable: true }
+    Analytics:
+      type: object
+      properties:
+        short_code: { type: string }
+        created_at: { type: string, format: date-time }
+        click_count: { type: integer, example: 0 }
+        last_accessed_at: { type: string, format: date-time, nullable: true }
+        expired: { type: boolean }
+        active: { type: boolean }
+    Error:
+      type: object
+      properties:
+        error: { type: string }
+        detail: { type: string, nullable: true }

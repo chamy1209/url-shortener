@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Local databases
+*.db
+
+# Audit output (append-only run artifacts, not committed)
+audit/runs/
+
+# Ephemeral engineering run workspaces (agent-generated code + isolated git)
+.runs/
+
+# Secrets / local env
+.env
+.env.*
+*.key
+
+# Local CA bundle for TLS-intercepting proxies (environment-specific roots; never commit)
+custom-ca-bundle.pem
+*.pem
+*.crt
+*.cer
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

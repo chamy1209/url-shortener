@@ -1,0 +1,75 @@
+workflow:
+  max_retry_attempts: 2
+  require_release_approval: true
+  parallel_execution_enabled: true
+
+workspace:
+  root: ./app/url_shortener
+  repo_root: .
+  runs_dir: ./.runs
+  init_workspace_git: true   # isolated ephemeral run workspaces only (never the main tree)
+
+runtime:
+  provider: adk          # adk (live) | mock (deterministic tests). Override with --runtime.
+  # ca_bundle: ./custom-ca-bundle.pem  # Optional. Custom CA bundle for outbound ADK TLS behind
+                                       # a TLS-intercepting proxy. Leave unset to use the default
+                                       # trust store (certifi). Also honored via SSL_CERT_FILE /
+                                       # ADK_CA_BUNDLE env vars.
+
+models:
+  default: gemini-3.6-flash
+  review: gemini-3.6-flash
+
+audit:
+  dir: ./audit/runs
+  format: jsonl
+
+persistence:
+  sqlite_path: ./app.db
+  workflow_sqlite_path: ./workflow.db
+
+policies:
+  dir: ./policies
+
+# Controlled autonomy boundaries (ORCH-012). Each level lists actions an agent may
+# perform autonomously (allowed) and actions that must pause for human approval
+# (approval_required). PolicyEvaluator enforces these per agent role.
+autonomy_levels:
+  LOW:
+    allowed:
+      - read_spec
+      - inspect_repo
+      - generate_analysis
+      - run_tests
+    approval_required:
+      - modify_code
+      - create_file
+      - execute_command
+      - rollback
+      - release_transition
+  MEDIUM:
+    allowed:
+      - read_spec
+      - inspect_repo
+      - generate_analysis
+      - run_tests
+      - create_file
+      - modify_code
+    approval_required:
+      - execute_command
+      - rollback
+      - release_transition
+      - destructive_operation
+  HIGH:
+    allowed:
+      - read_spec
+      - inspect_repo
+      - generate_analysis
+      - run_tests
+      - create_file
+      - modify_code
+      - execute_command
+    approval_required:
+      - rollback
+      - release_transition
+      - destructive_operation

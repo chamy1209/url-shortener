@@ -1,0 +1,11 @@
+# Approval policy (spec §10, Constitution III/XIX). Defines high-impact approval gates.
+version: 1
+high_impact_actions:
+  - material_codebase_mutation
+  - destructive_operation
+  - rollback
+  - policy_exception
+  - major_scope_change
+  - release_readiness_transition
+approver_role: human
+record_actor_and_decision: true

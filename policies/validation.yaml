@@ -1,0 +1,10 @@
+# Validation policy (spec §10, §17, Constitution V). Mandatory gates before completion.
+version: 1
+mandatory_gates:
+  - acceptance_criteria
+  - unit_tests
+  - integration_tests
+  - plan_validation      # VAL-002
+  - release_readiness    # VAL-004
+block_release_on_failure: true
+never_weaken_validation: true

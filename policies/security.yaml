@@ -1,0 +1,13 @@
+# Security policy (spec §10, Constitution X). Fail-closed on unsafe operations.
+version: 1
+require_env_credentials: true
+forbid_committed_secrets: true
+redact_log_keys:
+  - api_key
+  - google_api_key
+  - password
+  - secret
+  - token
+  - credentials
+reject_unsafe_urls: true
+least_privilege_tools: true
